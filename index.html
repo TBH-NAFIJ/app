@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>NAFIJ STORE – Discover & Download Apps</title>
+<meta name="description" content="NAFIJ STORE – Discover & Download Apps">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+/* =====================================================================
+   NAFIJ STORE — Premium Neon Blue Glass theme
+   ===================================================================== */
+:root{
+  --bg:#071426;
+  --bg2:#0D1B30;
+  --blue:#1677FF;
+  --blue-bright:#36B8FF;
+  --text:#FFFFFF;
+  --text-2:#B8C4D6;
+  --glass:rgba(255,255,255,0.05);
+  --glass-strong:rgba(13,27,48,0.82);
+  --border:rgba(54,184,255,0.28);
+  --glow:0 8px 28px rgba(22,119,255,0.25);
+  --radius:20px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter','Roboto',system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 10% -10%,rgba(22,119,255,.22),transparent 60%),
+    radial-gradient(700px 500px at 110% 10%,rgba(54,184,255,.14),transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.5;
+}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px}
+
+/* ---------- Loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:var(--bg);transition:opacity .5s ease,visibility .5s;
+}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-logo{
+  width:84px;height:84px;border-radius:24px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--blue),var(--blue-bright));
+  box-shadow:0 0 40px rgba(54,184,255,.55);
+  font-size:36px;color:#fff;animation:pulse 1.6s ease-in-out infinite;
+}
+.loader-title{font-family:'Roboto',sans-serif;font-weight:700;letter-spacing:.14em;font-size:18px}
+.loader-title span{color:var(--blue-bright)}
+.loader-bar{width:140px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.loader-bar::after{
+  content:"";display:block;height:100%;width:40%;
+  background:linear-gradient(90deg,transparent,var(--blue-bright),transparent);
+  animation:slide 1.2s linear infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+
+/* ---------- Header ---------- */
+.header{
+  position:sticky;top:0;z-index:50;
+  background:var(--glass-strong);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 6px 24px rgba(0,0,0,.35);
+}
+.header-inner{
+  max-width:1280px;margin:0 auto;padding:14px 16px 10px;
+  display:flex;align-items:center;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-icon{
+  flex:0 0 auto;width:46px;height:46px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--blue),var(--blue-bright));
+  box-shadow:0 0 22px rgba(54,184,255,.45);font-size:20px;color:#fff;
+}
+.brand-text{min-width:0}
+.brand-name{font-family:'Roboto',sans-serif;font-weight:700;font-size:19px;letter-spacing:.08em;white-space:nowrap}
+.brand-name span{color:var(--blue-bright)}
+.brand-sub{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.search-wrap{
+  position:relative;max-width:1280px;margin:0 auto;padding:0 16px 14px;
+}
+.search-box{
+  position:relative;display:flex;align-items:center;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:16px;transition:border-color .25s,box-shadow .25s;
+}
+.search-box:focus-within{border-color:var(--blue-bright);box-shadow:var(--glow)}
+.search-box > i.fa-magnifying-glass{position:absolute;left:16px;color:var(--text-2);pointer-events:none}
+#searchInput{
+  width:100%;background:transparent;border:none;outline:none;
+  padding:13px 44px 13px 44px;font-size:15px;
+}
+#searchInput::placeholder{color:#7f8ca3}
+#clearSearch{
+  position:absolute;right:10px;width:30px;height:30px;border-radius:50%;
+  display:none;align-items:center;justify-content:center;color:var(--text-2);
+  background:rgba(255,255,255,.07);
+}
+#clearSearch.show{display:flex}
+#clearSearch:hover{color:#fff;background:rgba(54,184,255,.25)}
+
+/* ---------- Categories ---------- */
+.cats{
+  max-width:1280px;margin:0 auto;padding:4px 16px 16px;
+  display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;
+}
+.cats::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;scroll-snap-align:start;
+  padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;
+  background:var(--glass);border:1px solid rgba(255,255,255,.1);color:var(--text-2);
+  transition:all .25s ease;white-space:nowrap;
+}
+.chip:hover{color:#fff;border-color:var(--border)}
+.chip.active{
+  color:#fff;border-color:transparent;
+  background:linear-gradient(135deg,var(--blue),var(--blue-bright));
+  box-shadow:0 0 18px rgba(54,184,255,.45);
+}
+
+/* ---------- Main ---------- */
+main{max-width:1280px;margin:0 auto;padding:18px 14px 60px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 14px;gap:10px}
+.section-title{font-family:'Roboto',sans-serif;font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}
+.section-title i{color:var(--blue-bright)}
+.section-count{font-size:12.5px;color:var(--text-2)}
+
+/* Featured */
+#featuredSection{margin-bottom:26px}
+.featured-scroll{
+  display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none;
+}
+.featured-scroll::-webkit-scrollbar{display:none}
+.featured-card{
+  position:relative;flex:0 0 min(78%,320px);scroll-snap-align:start;
+  border-radius:var(--radius);padding:18px;cursor:pointer;
+  background:linear-gradient(145deg,rgba(22,119,255,.22),rgba(13,27,48,.6));
+  border:1px solid var(--border);box-shadow:var(--glow);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;gap:14px;align-items:center;
+  transition:transform .3s ease,box-shadow .3s ease;
+}
+.featured-card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(22,119,255,.4)}
+.featured-badge{
+  position:absolute;top:-8px;right:12px;padding:4px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--blue),var(--blue-bright));color:#fff;
+  box-shadow:0 4px 14px rgba(54,184,255,.45);
+}
+.featured-info{min-width:0;flex:1}
+.featured-info h3{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.featured-info p{font-size:12.5px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media (min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+
+/* App card */
+.app-card{
+  position:relative;display:flex;flex-direction:column;
+  min-width:0;height:100%;border-radius:var(--radius);padding:14px;
+  background:var(--glass);border:1px solid rgba(54,184,255,.18);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;
+  transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+  animation:fadeUp .5s ease both;
+}
+.app-card:hover{transform:translateY(-4px);border-color:var(--border);box-shadow:0 14px 34px rgba(22,119,255,.28)}
+.app-card:focus-visible{outline:2px solid var(--blue-bright);outline-offset:3px}
+.app-logo-wrap{
+  width:100%;aspect-ratio:1/1;max-height:110px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,rgba(54,184,255,.18),rgba(22,119,255,.06));
+  border:1px solid rgba(54,184,255,.2);overflow:hidden;margin-bottom:12px;
+}
+.app-logo{width:72%;height:72%;object-fit:contain;transition:opacity .3s}
+.app-logo-fallback{font-size:36px;color:var(--blue-bright)}
+.app-name{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-desc{
+  font-size:12px;color:var(--text-2);margin-top:4px;min-height:36px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.app-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cat-label{
+  font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:999px;
+  background:rgba(22,119,255,.18);color:var(--blue-bright);border:1px solid rgba(54,184,255,.25);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.dl-count{font-size:11px;color:var(--text-2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-download{
+  margin-top:12px;width:100%;padding:10px 12px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--blue-bright));
+  box-shadow:0 6px 18px rgba(22,119,255,.35);
+  transition:transform .2s ease,box-shadow .2s ease,opacity .2s;
+  min-height:44px;
+}
+.btn-download:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(54,184,255,.45)}
+.btn-download:active{transform:scale(.97)}
+.btn-download:disabled{opacity:.6;pointer-events:none}
+.btn-download.loading{opacity:.75;pointer-events:none}
+.btn-download.loading i{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* Skeleton */
+.skeleton{
+  border-radius:var(--radius);height:230px;
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(54,184,255,.12) 50%,rgba(255,255,255,.04) 75%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite;border:1px solid rgba(255,255,255,.05);
+}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* Empty */
+.empty{
+  grid-column:1/-1;text-align:center;padding:50px 20px;border-radius:var(--radius);
+  background:var(--glass);border:1px dashed var(--border);
+}
+.empty i{font-size:44px;color:var(--blue-bright);margin-bottom:12px;opacity:.85}
+.empty h3{font-size:18px;margin-bottom:6px}
+.empty p{color:var(--text-2);font-size:14px}
+
+/* ---------- Modal ---------- */
+.modal{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(3,10,22,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;padding:0;
+}
+.modal.open{opacity:1;visibility:visible}
+.modal-sheet{
+  position:relative;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(22,119,255,.14),var(--glass-strong) 40%);
+  border:1px solid var(--border);border-bottom:none;
+  border-radius:26px 26px 0 0;padding:26px 20px calc(24px + var(--safe-b));
+  box-shadow:0 -10px 50px rgba(22,119,255,.35);
+  transform:translateY(40px) scale(.98);opacity:0;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .4s ease;
+}
+.modal.open .modal-sheet{transform:none;opacity:1}
+@media (min-width:768px){
+  .modal{align-items:center;padding:20px}
+  .modal-sheet{border-radius:26px;border-bottom:1px solid var(--border);max-height:86vh}
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--text-2);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);transition:all .2s;
+}
+.modal-close:hover{color:#fff;background:rgba(54,184,255,.25)}
+.modal-logo-wrap{
+  width:118px;height:118px;margin:0 auto 16px;border-radius:26px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,rgba(54,184,255,.2),rgba(22,119,255,.06));
+  border:1px solid rgba(54,184,255,.3);box-shadow:var(--glow);overflow:hidden;
+}
+.modal-logo{width:76%;height:76%;object-fit:contain}
+.modal-logo-fallback{font-size:52px;color:var(--blue-bright)}
+.modal-name{text-align:center;font-family:'Roboto',sans-serif;font-size:22px;font-weight:700;word-break:break-word}
+.modal-cat{display:flex;justify-content:center;margin:10px 0 16px}
+.modal-desc{
+  font-size:14.5px;color:var(--text-2);white-space:pre-line;word-break:break-word;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;padding:14px 16px;max-height:260px;overflow-y:auto;
+}
+.modal-dl{margin-top:12px;font-size:12.5px;color:var(--text-2);text-align:center}
+.modal-actions{margin-top:18px}
+.modal-actions .btn-download{margin-top:0;min-height:50px;font-size:15px}
+
+/* ---------- Hidden Admin Studio (opened only via secret URL hash) ---------- */
+.admin{
+  position:fixed;inset:0;z-index:250;background:
+    radial-gradient(900px 500px at 10% -10%,rgba(22,119,255,.22),transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  overflow-y:auto;display:none;padding:16px 14px calc(40px + var(--safe-b));
+}
+.admin.open{display:block}
+.admin-inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;gap:10px}
+.admin-close{
+  width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.07);color:var(--text-2);border:1px solid rgba(255,255,255,.08);
+}
+.admin-close:hover{color:#fff;background:rgba(54,184,255,.25)}
+.admin-card{
+  background:var(--glass-strong);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--glow);display:flex;flex-direction:column;gap:12px;
+}
+.admin-card h3{font-family:'Roboto',sans-serif;font-size:16px;font-weight:700}
+.admin-card label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-2);font-weight:600}
+.admin-card input:not([type=checkbox]),.admin-card textarea,.admin-card select{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:11px 13px;color:#fff;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.admin-card input:focus,.admin-card textarea:focus{border-color:var(--blue-bright);box-shadow:0 0 0 3px rgba(54,184,255,.15)}
+.admin-card textarea{resize:vertical;min-height:90px}
+.admin-card label.check{flex-direction:row;align-items:center;gap:10px;font-size:13.5px;color:#fff}
+.admin-card label.check input{width:18px;height:18px;accent-color:var(--blue-bright)}
+.admin-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.admin-actions .btn-download{width:auto;margin-top:0;padding:10px 20px}
+.btn-ghost{
+  padding:10px 18px;border-radius:14px;border:1px solid var(--border);
+  color:var(--text-2);font-weight:600;font-size:13px;min-height:44px;
+}
+.btn-ghost:hover{color:#fff;background:rgba(54,184,255,.12)}
+.admin-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.admin-item:last-child{border-bottom:none}
+.admin-item-info{min-width:0;display:flex;flex-direction:column}
+.admin-item-info strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-item-info span{font-size:12px;color:var(--text-2)}
+.admin-item-btns{display:flex;gap:8px;flex:0 0 auto}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:rgba(54,184,255,.14);color:var(--blue-bright);
+}
+.icon-btn.danger{background:rgba(255,80,80,.14);color:#ff8a8a}
+.admin-notice{padding:12px 14px;border-radius:14px;font-size:13px;border:1px solid;line-height:1.5}
+.admin-notice.err{background:rgba(255,80,80,.1);border-color:rgba(255,80,80,.4);color:#ffc2c2}
+.muted{color:var(--text-2);font-size:13px}
+
+/* ---------- Toast ---------- */
+#toastWrap{
+  position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translateX(-50%);
+  z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:420px;
+}
+.toast{
+  padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:500;width:100%;text-align:center;
+  background:var(--glass-strong);border:1px solid var(--border);color:#fff;
+  box-shadow:var(--glow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  animation:toastIn .35s ease both;
+}
+.toast.out{animation:toastOut .35s ease both}
+.toast i{color:var(--blue-bright);margin-right:6px}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+
+/* ---------- Back to top ---------- */
+#backTop{
+  position:fixed;right:18px;bottom:calc(20px + var(--safe-b));z-index:150;
+  width:48px;height:48px;border-radius:16px;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--blue-bright));
+  box-shadow:0 8px 22px rgba(22,119,255,.45);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateY(12px);transition:all .3s ease;
+}
+#backTop.show{opacity:1;visibility:visible;transform:none}
+#backTop:hover{transform:translateY(-2px)}
+
+/* ---------- Footer ---------- */
+.footer{
+  border-top:1px solid var(--border);background:rgba(7,20,38,.7);
+  padding:26px 16px calc(28px + var(--safe-b));text-align:center;
+}
+.footer-brand{font-family:'Roboto',sans-serif;font-weight:700;letter-spacing:.1em;font-size:16px}
+.footer-brand span{color:var(--blue-bright)}
+.footer p{color:var(--text-2);font-size:12.5px;margin-top:6px}
+.footer-note{margin-top:10px;font-size:11.5px;opacity:.75}
+
+/* ---------- Responsive ---------- */
+@media (max-width:360px){
+  .brand-sub{display:none}
+  .brand-name{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ LOADER ============================ -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-logo"><i class="fa-solid fa-bag-shopping"></i></div>
+  <div class="loader-title">NAFIJ <span>STORE</span></div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- ============================ HEADER ============================ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+      <div class="brand-text">
+        <div class="brand-name">NAFIJ <span>STORE</span></div>
+        <div class="brand-sub">Discover &amp; Download Apps</div>
+      </div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="Search apps, categories, descriptions…" aria-label="Search apps" autocomplete="off">
+      <button id="clearSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+  <nav class="cats" id="categoryBar" aria-label="App categories"></nav>
+</header>
+
+<!-- ============================ MAIN ============================ -->
+<main>
+  <section id="featuredSection" aria-labelledby="featTitle" hidden>
+    <div class="section-head">
+      <h2 class="section-title" id="featTitle"><i class="fa-solid fa-star"></i> Featured Apps</h2>
+    </div>
+    <div class="featured-scroll" id="featuredList"></div>
+  </section>
+
+  <section aria-labelledby="allTitle">
+    <div class="section-head">
+      <h2 class="section-title" id="allTitle"><i class="fa-solid fa-grip"></i> <span id="gridTitle">All Apps</span></h2>
+      <span class="section-count" id="resultCount"></span>
+    </div>
+    <div class="grid" id="appGrid"></div>
+  </section>
+</main>
+
+<!-- ============================ APP DETAILS MODAL ============================ -->
+<div class="modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalName" aria-hidden="true">
+  <div class="modal-sheet" id="modalSheet">
+    <button class="modal-close" id="modalClose" aria-label="Close details"><i class="fa-solid fa-xmark"></i></button>
+    <div class="modal-logo-wrap" id="modalLogoWrap"></div>
+    <h3 class="modal-name" id="modalName"></h3>
+    <div class="modal-cat" id="modalCat"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-dl" id="modalDlCount"></div>
+    <div class="modal-actions">
+      <button class="btn-download" id="modalDownload"><i class="fa-solid fa-download"></i> <span>Download APK</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ HIDDEN ADMIN STUDIO ============================
+     Not linked anywhere on the site. Opens only when the URL ends with the
+     secret ADMIN_HASH (see script). Real protection = Firebase Auth + rules. -->
+<div class="admin" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminTitle" aria-hidden="true">
+  <div class="admin-inner">
+    <div class="admin-head">
+      <div class="section-title" id="adminTitle"><i class="fa-solid fa-user-shield"></i> Store Studio</div>
+      <button class="admin-close" id="adminClose" aria-label="Close studio"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="adminNotice" class="admin-notice err" hidden></div>
+
+    <!-- Login -->
+    <form id="loginForm" class="admin-card" hidden>
+      <h3><i class="fa-solid fa-lock"></i> Login</h3>
+      <label>Email<input id="loginEmail" type="email" required autocomplete="username"></label>
+      <label>Password<input id="loginPass" type="password" required autocomplete="current-password"></label>
+      <div class="admin-actions">
+        <button class="btn-download" type="submit" id="loginSubmit">Login</button>
+      </div>
+    </form>
+
+    <!-- Editor -->
+    <div id="adminEditor" hidden style="display:flex;flex-direction:column;gap:16px">
+      <form id="appForm" class="admin-card">
+        <h3 id="formTitle"><i class="fa-solid fa-plus"></i> নতুন অ্যাপ যোগ করুন</h3>
+        <label>App name
+          <input id="fName" type="text" required maxlength="80" placeholder="যেমন: Calculator Pro">
+        </label>
+        <label>Logo URL (ছবির সরাসরি লিংক)
+          <input id="fLogo" type="url" placeholder="https://.../logo.png">
+        </label>
+        <label>Category
+          <input id="fCat" type="text" list="catList" maxlength="40" placeholder="Tools, Games, Utilities…">
+          <datalist id="catList"></datalist>
+        </label>
+        <label>Description
+          <textarea id="fDesc" required maxlength="800" placeholder="অ্যাপের বিবরণ লিখুন"></textarea>
+        </label>
+        <label>GitHub download link
+          <input id="fLink" type="url" required placeholder="https://github.com/.../releases/download/v1.0/app.apk">
+        </label>
+        <label class="check">
+          <input id="fFeat" type="checkbox"> Featured হিসেবে দেখাবো
+        </label>
+        <div class="admin-actions">
+          <button type="button" class="btn-ghost" id="fCancel" hidden>বাতিল</button>
+          <button type="submit" class="btn-download" id="fSubmit">Save</button>
+        </div>
+      </form>
+
+      <div class="admin-card">
+        <h3><i class="fa-solid fa-list"></i> সব অ্যাপ (<span id="adminCount">0</span>)</h3>
+        <div id="adminList"></div>
+      </div>
+
+      <button class="btn-ghost" id="logoutBtn" type="button" style="align-self:flex-start">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ TOAST / BACK TO TOP ============================ -->
+<div id="toastWrap" aria-live="polite"></div>
+<button id="backTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="footer-brand">NAFIJ <span>STORE</span></div>
+  <p>Discover &amp; Download Apps</p>
+  <p class="footer-note">© <span id="year"></span> NAFIJ STORE. All rights reserved.</p>
+</footer>
+
+<script>
+/* =====================================================================
+   ██ FIREBASE SETUP — paste your own config here (once) ██
+   Firebase Console → Project settings → Your apps → Web app → "Config".
+   These values are PUBLIC by design; security comes from the Database
+   rules and Authentication (see the setup guide), not from hiding them.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBYEdFO3k5hwJEYaYuc-BIePt8y-K9Rm2U",
+  authDomain: "appstore-cf094.firebaseapp.com",
+  databaseURL: "https://appstore-cf094-default-rtdb.firebaseio.com",
+  projectId: "appstore-cf094",
+  storageBucket: "appstore-cf094.firebasestorage.app",
+  messagingSenderId: "563820632935",
+  appId: "1:563820632935:web:f97e836e115985de666dc2"
+};
+
+/* ---------- SECRET ADMIN ADDRESS ----------
+   The studio opens only when the page URL ends with this hash, e.g.
+   https://your-site.vercel.app/#nafij-studio-7q2k
+   Change it to any secret text of your own and never share it. */
+const ADMIN_HASH = "#up";
+
+/* =====================================================================
+   ██ FALLBACK APP DATA (used only when Firebase is NOT configured) ██
+   Once Firebase is set up, apps come from the database and this list
+   is ignored. Fields: name, logo, description, category, downloadLink,
+   featured.
+   ===================================================================== */
+const apps = [
+  {
+    id: 1,
+    name: "Example Calculator",
+    logo: "https://example.com/logo.png",
+    description: "A clean and fast calculator with a modern look.\nSupports basic and scientific modes.",
+    category: "Tools",
+    downloadLink: "https://github.com/username/repository/releases/download/v1.0/app.apk",
+    featured: true
+  },
+  {
+    id: 2,
+    name: "Example Game",
+    logo: "",
+    description: "An addictive arcade game built for Android.",
+    category: "Games",
+    downloadLink: "https://github.com/username/repository/releases/download/v1.0/game.apk",
+    featured: true
+  }
+];
+
+/* ---------- CATEGORY LIST (defaults; you can type any new category in admin) ---------- */
+const categories = ["All Apps", "Android Apps", "Tools", "Games", "Utilities", "Others"];
+
+/* =====================================================================
+   ██ APP ENGINE ██
+   ===================================================================== */
+
+const STORAGE_KEY = "nafijstore_local_downloads_v1";
+/* Download counts are stored ONLY in this browser (localStorage).
+   This is a LOCAL DEMO counter. It is NOT a global download counter. */
+
+const FIREBASE_READY =
+  typeof firebase !== "undefined" &&
+  !!FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE");
+
+const state = { query: "", category: "All Apps", activeId: null };
+
+const $ = (sel) => document.querySelector(sel);
+const grid = $("#appGrid");
+const featuredList = $("#featuredList");
+const featuredSection = $("#featuredSection");
+const modal = $("#appModal");
+const searchInput = $("#searchInput");
+const clearBtn = $("#clearSearch");
+const adminPanel = $("#adminPanel");
+
+let appList = FIREBASE_READY ? [] : [];   // filled below
+let db = null, auth = null;
+let remoteReady = false;
+let adminUser = null;
+let adminOpen = false;
+let editingId = null;
+
+/* ---------- Safety helpers ---------- */
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function isSafeUrl(url) {
+  try {
+    const u = new URL(String(url), location.href);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch { return false; }
+}
+
+/* ---------- Validation: skip broken entries gracefully ---------- */
+function normalizeApps(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter(a => a && typeof a === "object")
+    .map((a, i) => ({
+      id: a.id ?? `app-${i}`,
+      name: String(a.name || "Untitled App").trim(),
+      logo: a.logo && isSafeUrl(a.logo) ? String(a.logo) : "",
+      description: String(a.description || "No description available.").trim(),
+      category: String(a.category || "Others").trim(),
+      downloadLink: a.downloadLink && isSafeUrl(a.downloadLink) ? String(a.downloadLink) : "",
+      featured: a.featured === true
+    }));
+}
+appList = FIREBASE_READY ? [] : normalizeApps(apps);
+
+/* ---------- Local demo download counter ---------- */
+function readCounts() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function getCount(id) { return readCounts()[id] || 0; }
+function bumpCount(id) {
+  const counts = readCounts();
+  counts[id] = (counts[id] || 0) + 1;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(counts)); } catch {}
+  return counts[id];
+}
+
+/* ---------- Toast ---------- */
+function toast(message, icon = "fa-circle-check") {
+  const wrap = $("#toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<i class="fa-solid ${esc(icon)}"></i>${esc(message)}`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 350);
+  }, 2600);
+}
+
+/* ---------- Logo markup with fallback ---------- */
+function logoHTML(app, cls, fallbackCls) {
+  if (!app.logo) {
+    return `<i class="fa-solid fa-mobile-screen-button ${fallbackCls}" aria-hidden="true"></i>`;
+  }
+  return `<img class="${cls}" src="${esc(app.logo)}" alt="${esc(app.name)} logo" loading="lazy" decoding="async"
+            onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-mobile-screen-button ${fallbackCls}'}))">`;
+}
+
+/* ---------- Filtering (search + category together) ---------- */
+function matchesCategory(app) {
+  if (state.category === "All Apps") return true;
+  if (state.category === "Android Apps") return /android/i.test(app.category) || /android/i.test(app.name);
+  return app.category.toLowerCase() === state.category.toLowerCase();
+}
+function matchesSearch(app) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  return app.name.toLowerCase().includes(q) ||
+         app.category.toLowerCase().includes(q) ||
+         app.description.toLowerCase().includes(q);
+}
+function filteredApps() {
+  return appList.filter(a => matchesCategory(a) && matchesSearch(a));
+}
+function findApp(id) {
+  return appList.find(a => String(a.id) === String(id));
+}
+
+/* ---------- Render: category chips ---------- */
+function renderCategories() {
+  const extra = [...new Set(appList.map(a => a.category))]
+    .filter(c => !categories.some(d => d.toLowerCase() === c.toLowerCase()));
+  const all = [...categories, ...extra];
+  $("#categoryBar").innerHTML = all.map(c =>
+    `<button class="chip ${c === state.category ? "active" : ""}" data-cat="${esc(c)}" aria-pressed="${c === state.category}">${esc(c)}</button>`
+  ).join("");
+}
+
+/* ---------- Render: featured ---------- */
+function renderFeatured() {
+  const feats = appList.filter(a => a.featured && matchesSearch(a) && matchesCategory(a));
+  featuredSection.hidden = feats.length === 0;
+  featuredList.innerHTML = feats.map(a => `
+    <article class="featured-card" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Open ${esc(a.name)} details">
+      <span class="featured-badge">Featured</span>
+      <div class="app-logo-wrap" style="width:76px;height:76px;flex:0 0 auto;margin:0;max-height:none">
+        ${logoHTML(a, "app-logo", "app-logo-fallback")}
+      </div>
+      <div class="featured-info">
+        <h3>${esc(a.name)}</h3>
+        <p>${esc(a.description.split("\n")[0])}</p>
+      </div>
+    </article>`).join("");
+}
+
+/* ---------- Render: grid ---------- */
+function cardHTML(a, i) {
+  return `
+  <article class="app-card" data-id="${esc(a.id)}" tabindex="0" role="button"
+           aria-label="Open ${esc(a.name)} details" style="animation-delay:${Math.min(i,12)*40}ms">
+    <div class="app-logo-wrap">${logoHTML(a, "app-logo", "app-logo-fallback")}</div>
+    <h3 class="app-name">${esc(a.name)}</h3>
+    <p class="app-desc">${esc(a.description)}</p>
+    <div class="app-meta">
+      <span class="cat-label">${esc(a.category)}</span>
+      <span class="dl-count" title="Downloads on this device (local demo)"><i class="fa-solid fa-download"></i>${getCount(a.id)}</span>
+    </div>
+    <button class="btn-download" data-dl="${esc(a.id)}" aria-label="Download ${esc(a.name)}">
+      <i class="fa-solid fa-download"></i><span>Download</span>
+    </button>
+  </article>`;
+}
+function renderGrid() {
+  // While Firebase data is loading, show shimmer placeholders
+  if (FIREBASE_READY && !remoteReady) {
+    $("#resultCount").textContent = "";
+    grid.innerHTML = Array.from({ length: 4 }, () => '<div class="skeleton"></div>').join("");
+    return;
+  }
+  const list = filteredApps();
+  $("#resultCount").textContent = `${list.length} app${list.length === 1 ? "" : "s"}`;
+  $("#gridTitle").textContent = state.category;
+  if (!list.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        <i class="fa-solid fa-magnifying-glass-minus"></i>
+        <h3>No Apps Found</h3>
+        <p>Try a different name, category or keyword.</p>
+      </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(cardHTML).join("");
+}
+function renderAll() {
+  renderCategories();
+  renderFeatured();
+  renderGrid();
+}
+
+/* ---------- Download (GitHub link, loading state, honest messaging) ---------- */
+function startDownload(app, triggerBtn) {
+  if (!app.downloadLink) {
+    toast("Download link is missing for this app.", "fa-triangle-exclamation");
+    return;
+  }
+  if (triggerBtn) {
+    triggerBtn.classList.add("loading");
+    triggerBtn.querySelector("i").className = "fa-solid fa-spinner";
+    const label = triggerBtn.querySelector("span");
+    if (label) label.textContent = "Opening…";
+  }
+  toast(`Opening ${app.name} download…`, "fa-spinner");
+
+  const a = document.createElement("a");
+  a.href = app.downloadLink;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.download = "";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  const newCount = bumpCount(app.id);
+  refreshCounts(app.id, newCount);
+
+  setTimeout(() => {
+    if (triggerBtn) {
+      triggerBtn.classList.remove("loading");
+      triggerBtn.querySelector("i").className = "fa-solid fa-download";
+      const label = triggerBtn.querySelector("span");
+      if (label) label.textContent = "Download";
+    }
+    toast("Download started. Check your browser's downloads.", "fa-circle-check");
+  }, 1400);
+}
+function refreshCounts(id, count) {
+  document.querySelectorAll(`.app-card[data-id="${CSS.escape(String(id))}"] .dl-count`).forEach(el => {
+    el.innerHTML = `<i class="fa-solid fa-download"></i>${count}`;
+  });
+  if (String(state.activeId) === String(id)) {
+    $("#modalDlCount").textContent = `Downloads on this device: ${count} (local demo)`;
+  }
+}
+
+/* ---------- Details modal ---------- */
+function openModal(id) {
+  const app = findApp(id);
+  if (!app) return;
+  state.activeId = app.id;
+  $("#modalLogoWrap").innerHTML = logoHTML(app, "modal-logo", "modal-logo-fallback");
+  $("#modalName").textContent = app.name;
+  $("#modalCat").innerHTML = `<span class="cat-label">${esc(app.category)}</span>`;
+  $("#modalDesc").textContent = app.description;
+  $("#modalDlCount").textContent = `Downloads on this device: ${getCount(app.id)} (local demo)`;
+  const btn = $("#modalDownload");
+  btn.onclick = () => startDownload(app, btn);
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("#modalClose").focus(), 50);
+}
+function closeModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  state.activeId = null;
+}
+
+/* =====================================================================
+   ██ FIREBASE (realtime database + login) ██
+   ===================================================================== */
+function initFirebase() {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+  auth = firebase.auth();
+
+  // Realtime listener: every change in the database updates the store instantly
+  db.ref("apps").on("value", (snap) => {
+    const val = snap.val() || {};
+    const rows = Object.keys(val)
+      .filter(k => val[k] && typeof val[k] === "object")
+      .map(k => ({ ...val[k], id: k }));
+    appList = normalizeApps(rows);
+    remoteReady = true;
+    renderAll();
+    if (adminOpen) renderAdminList();
+  }, (err) => {
+    remoteReady = true;
+    renderAll();
+    toast("Database error: " + err.message, "fa-triangle-exclamation");
+  });
+
+  auth.onAuthStateChanged((user) => {
+    adminUser = user;
+    updateAdminView();
+    if (user) renderAdminList();
+  });
+}
+
+/* ---------- Admin studio (hidden) ---------- */
+function adminNotice(msg) {
+  const n = $("#adminNotice");
+  n.textContent = msg || "";
+  n.hidden = !msg;
+}
+function updateAdminView() {
+  if (!FIREBASE_READY) {
+    adminNotice("Firebase config এখনো বসানো হয়নি। index.html-এর FIREBASE_CONFIG পূরণ করুন।");
+    $("#loginForm").hidden = true;
+    $("#adminEditor").hidden = true;
+    return;
+  }
+  const loggedIn = !!adminUser;
+  $("#loginForm").hidden = loggedIn;
+  $("#adminEditor").hidden = !loggedIn;
+  if (!loggedIn) adminNotice("");
+}
+function openAdmin() {
+  adminOpen = true;
+  adminPanel.classList.add("open");
+  adminPanel.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  updateAdminView();
+  renderAdminList();
+}
+function closeAdmin() {
+  adminOpen = false;
+  adminPanel.classList.remove("open");
+  adminPanel.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  resetForm();
+  adminNotice("");
+  if (location.hash === ADMIN_HASH) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+function syncHash() {
+  if (location.hash === ADMIN_HASH) {
+    if (!adminOpen) openAdmin();
+  } else if (adminOpen) {
+    closeAdmin();
+  }
+}
+
+function resetForm() {
+  editingId = null;
+  $("#appForm").reset();
+  $("#formTitle").innerHTML = `<i class="fa-solid fa-plus"></i> নতুন অ্যাপ যোগ করুন`;
+  $("#fSubmit").textContent = "Save";
+  $("#fCancel").hidden = true;
+}
+function fillForm(app) {
+  editingId = app.id;
+  $("#fName").value = app.name;
+  $("#fLogo").value = app.logo || "";
+  $("#fCat").value = app.category;
+  $("#fDesc").value = app.description;
+  $("#fLink").value = app.downloadLink;
+  $("#fFeat").checked = !!app.featured;
+  $("#formTitle").innerHTML = `<i class="fa-solid fa-pen"></i> অ্যাপ সম্পাদনা`;
+  $("#fSubmit").textContent = "Update";
+  $("#fCancel").hidden = false;
+  $("#appForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderAdminList() {
+  $("#adminCount").textContent = appList.length;
+  const list = $("#adminList");
+  if (!appList.length) {
+    list.innerHTML = `<p class="muted">এখনো কোনো অ্যাপ নেই। উপরের ফর্ম দিয়ে যোগ করুন।</p>`;
+    return;
+  }
+  list.innerHTML = appList.map(a => `
+    <div class="admin-item">
+      <div class="admin-item-info">
+        <strong>${esc(a.name)}</strong>
+        <span>${esc(a.category)}${a.featured ? " · Featured" : ""}</span>
+      </div>
+      <div class="admin-item-btns">
+        <button class="icon-btn" type="button" data-edit="${esc(a.id)}" aria-label="Edit ${esc(a.name)}"><i class="fa-solid fa-pen"></i></button>
+        <button class="icon-btn danger" type="button" data-del="${esc(a.id)}" aria-label="Delete ${esc(a.name)}"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`).join("");
+}
+
+// Login
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!auth) return;
+  const btn = $("#loginSubmit");
+  btn.disabled = true;
+  try {
+    await auth.signInWithEmailAndPassword($("#loginEmail").value.trim(), $("#loginPass").value);
+    $("#loginPass").value = "";
+    adminNotice("");
+  } catch (err) {
+    adminNotice("Login ব্যর্থ: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("#logoutBtn").addEventListener("click", () => { if (auth) auth.signOut(); });
+
+// Add / update app
+$("#appForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db || !adminUser) return;
+
+  const data = {
+    name: $("#fName").value.trim(),
+    logo: $("#fLogo").value.trim(),
+    category: $("#fCat").value.trim() || "Others",
+    description: $("#fDesc").value.trim(),
+    downloadLink: $("#fLink").value.trim(),
+    featured: $("#fFeat").checked,
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  };
+
+  if (!data.name) return adminNotice("App name লিখুন।");
+  if (data.logo && !isSafeUrl(data.logo)) return adminNotice("Logo URL সঠিক নয় (https:// দিয়ে শুরু হতে হবে)।");
+  if (!isSafeUrl(data.downloadLink)) return adminNotice("Download link সঠিক নয় (https:// দিয়ে শুরু হতে হবে)।");
+
+  const btn = $("#fSubmit");
+  btn.disabled = true;
+  try {
+    if (editingId) {
+      await db.ref("apps/" + editingId).update(data);
+      toast("অ্যাপ আপডেট হয়েছে", "fa-circle-check");
+    } else {
+      await db.ref("apps").push(data);
+      toast("অ্যাপ যোগ হয়েছে", "fa-circle-check");
+    }
+    resetForm();
+    adminNotice("");
+  } catch (err) {
+    adminNotice("Save ব্যর্থ: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("#fCancel").addEventListener("click", resetForm);
+
+// Edit / delete in list
+$("#adminList").addEventListener("click", (e) => {
+  const edBtn = e.target.closest("[data-edit]");
+  const delBtn = e.target.closest("[data-del]");
+  if (edBtn) {
+    const app = findApp(edBtn.dataset.edit);
+    if (app) fillForm(app);
+  }
+  if (delBtn) {
+    const app = findApp(delBtn.dataset.del);
+    if (!app || !db) return;
+    if (!confirm(`"${app.name}" মুছে ফেলবেন?`)) return;
+    db.ref("apps/" + app.id).remove()
+      .then(() => toast("অ্যাপ মুছে ফেলা হয়েছে", "fa-trash"))
+      .catch(err => adminNotice("Delete ব্যর্থ: " + err.message));
+  }
+});
+
+$("#adminClose").addEventListener("click", closeAdmin);
+
+/* ---------- Public events ---------- */
+// Category chips
+$("#categoryBar").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  state.category = chip.dataset.cat;
+  renderAll();
+});
+
+// Search (real-time)
+searchInput.addEventListener("input", () => {
+  state.query = searchInput.value;
+  clearBtn.classList.toggle("show", state.query.length > 0);
+  renderAll();
+});
+clearBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  state.query = "";
+  clearBtn.classList.remove("show");
+  renderAll();
+  searchInput.focus();
+});
+
+// Card / featured clicks (delegated)
+function handleCardActivate(e) {
+  const dl = e.target.closest("[data-dl]");
+  if (dl) {
+    e.stopPropagation();
+    const app = findApp(dl.dataset.dl);
+    if (app) startDownload(app, dl);
+    return;
+  }
+  const card = e.target.closest(".app-card, .featured-card");
+  if (card) openModal(card.dataset.id);
+}
+grid.addEventListener("click", handleCardActivate);
+featuredList.addEventListener("click", handleCardActivate);
+[grid, featuredList].forEach(el => el.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".app-card, .featured-card")) {
+    e.preventDefault();
+    openModal(e.target.dataset.id);
+  }
+}));
+
+// Modal close: X button, backdrop tap, Escape
+$("#modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (modal.classList.contains("open")) closeModal();
+  else if (adminOpen) closeAdmin();
+});
+
+// Back to top
+const backTop = $("#backTop");
+window.addEventListener("scroll", () => backTop.classList.toggle("show", window.scrollY > 500), { passive: true });
+backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* ---------- Init ---------- */
+window.addEventListener("hashchange", syncHash);
+$("#year").textContent = new Date().getFullYear();
+$("#catList").innerHTML = categories.slice(1).map(c => `<option value="${esc(c)}">`).join("");
+
+if (FIREBASE_READY) {
+  try { initFirebase(); }
+  catch (err) { remoteReady = true; toast("Firebase শুরু করা যায়নি: " + err.message, "fa-triangle-exclamation"); }
+}
+renderAll();
+syncHash();
+
+window.addEventListener("load", () => {
+  setTimeout(() => $("#loader").classList.add("hide"), 500);
+});
+setTimeout(() => $("#loader").classList.add("hide"), 2500);
+</script>
+</body>
+</html>
